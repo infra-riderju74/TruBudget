@@ -9,14 +9,10 @@ import {
 } from 'material-ui/Stepper';
 import RaisedButton from 'material-ui/RaisedButton';
 import FlatButton from 'material-ui/FlatButton';
-import ProcessSelection from './ProcessSelection';
-import AdditionalData from './AdditionalData';
-import Origin from './Origin';
-import OriginatingStep from './OriginatingStep';
-import { connect } from 'react-redux';
 
-import SelectField from 'material-ui/SelectField';
-import MenuItem from 'material-ui/MenuItem';
+import Origin from './Origin';
+import { connect } from 'react-redux';
+import { storeStreamName} from './actions';
 
 
 
@@ -32,11 +28,8 @@ class DetailWorkflowView extends Component {
 
   handleNext = () => {
     const {stepIndex} = this.state;
-    this.setState({
-      stepIndex: stepIndex + 1,
-      finished: stepIndex >= 0,
-    });
     if (stepIndex == 0){
+        this.props.createSubProjectItem(this.props.location.pathname.substring(9), this.props.streamName)
         this.props.hideWorkflowDialog();
     }
   };
@@ -53,10 +46,13 @@ class DetailWorkflowView extends Component {
 
 
 
-  getStepContent(stepIndex) {
+  getStepContent(stepIndex, ) {
+
    switch (stepIndex){
     case 0:
-       return <Origin/>
+
+      // return <Origin storeStreamName = {this.props.storeStreamName} />
+      return <Origin  storeStreamName = {this.props.storeStreamName}/>
 
    }
  }
@@ -64,7 +60,7 @@ class DetailWorkflowView extends Component {
     const {finished, stepIndex} = this.state;
     const contentStyle = {margin: '0 16px'};
       return (
-  <div>
+      <div>
 
         <Stepper activeStep={stepIndex}>
           <Step>
@@ -98,5 +94,17 @@ class DetailWorkflowView extends Component {
 };
 
 
+const mapDispatchToProps = (dispatch, ownProps) => {
 
-export default DetailWorkflowView;
+  return {
+    storeStreamName: (name) => dispatch(storeStreamName(name))
+  };
+}
+
+const mapStateToProps = (state) => {
+  return {
+    streamName: state.getIn(['subprojectCreation', 'streamName'])
+  }
+}
+
+export default connect(mapStateToProps, mapDispatchToProps)(DetailWorkflowView);
