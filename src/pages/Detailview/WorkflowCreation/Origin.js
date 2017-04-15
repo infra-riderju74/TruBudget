@@ -1,20 +1,37 @@
-import React from 'react';
+import React, { Component } from 'react';
 
 
 import TextField from 'material-ui/TextField';
 
-const Origin = () => (
-  <div style={{
-    width: '40%',
-    left: '20%',
-    position: 'relative',
-    zIndex: 1100,
+class Origin extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      value: 'Property Value',
+    };
+}
 
-  }}>
-    <TextField
-      hintText="e.g. your name or your institute"
-      floatingLabelText="Origin"/>
-  </div>
-);
+handleChange = (event) => {
+  this.props.storeStreamName(event.target.value);
+};
+
+
+render() {
+ return (
+   <div style={{
+     width: '40%',
+     left: '20%',
+     position: 'relative',
+
+    }}>
+     <TextField
+       floatingLabelText="Origin"
+       hintText="e.g. your name or your institute"
+       onChange={this.handleChange}
+     />
+   </div>
+ );
+}
+}
 
 export default Origin;
