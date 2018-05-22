@@ -18,7 +18,7 @@ export async function getSubprojectHistory(
 
   const userIntent: Intent = "subproject.viewHistory";
 
-  // Is the user allowed to view subproject details?
+  // Is the user allowed to view the subproject history?
   await throwIfUnauthorized(
     req.token,
     userIntent,
