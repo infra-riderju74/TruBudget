@@ -11,7 +11,7 @@ import strings from "../../localizeStrings";
 const calculateHistory = items => {
   return sortBy(
     items.reduce((acc, item) => {
-      return acc.concat(item.get("log").toJS());
+      return acc.concat(item);
     }, []),
     "createdAt"
   ).reverse();
@@ -19,6 +19,8 @@ const calculateHistory = items => {
 
 const mapIntent = (intent, data) => {
   switch (intent) {
+    case "project.createSubproject":
+      return `Created subproject ${data.subproject.displayName}`;
     case "subproject.createWorkflowitem":
       return `Created workflow item ${data.workflowitem.displayName}`;
     case "workflowitem.close":
@@ -42,6 +44,7 @@ class SubProjectHistoryContainer extends Component {
       items: fromJS([])
     };
   }
+
   static getDerivedStateFromProps(nextProps, prevState) {
     // only calculate if history is shown and workflow state changed
     if (nextProps.show && nextProps.items !== prevState.items) {
@@ -64,7 +67,7 @@ class SubProjectHistoryContainer extends Component {
 
 const mapStateToProps = state => {
   return {
-    items: state.getIn(["workflow", "workflowItems"]),
+    items: state.getIn(["workflow", "historyItems"]),
     show: state.getIn(["notifications", "showHistory"])
   };
 };
