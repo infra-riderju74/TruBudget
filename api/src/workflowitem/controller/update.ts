@@ -2,7 +2,8 @@ import { throwIfUnauthorized } from "../../authz";
 import Intent from "../../authz/intents";
 import { AuthToken } from "../../authz/token";
 import { AuthenticatedRequest, HttpResponse } from "../../httpd/lib";
-import { isEmpty, isNotEmpty } from "../../lib/isNotEmpty";
+import { isEmpty } from "../../lib/emptyChecks";
+import { inheritDefinedProperties } from "../../lib/inheritDefinedProperties";
 import { isNonemptyString, value } from "../../lib/validation";
 import { MultichainClient } from "../../multichain";
 import { Event } from "../../multichain/event";
@@ -21,18 +22,20 @@ export async function updateWorkflowitem(
   const workflowitemId: string = value("workflowitemId", input.workflowitemId, isNonemptyString);
 
   const theUpdate: Workflowitem.Update = {};
-  if (isNotEmpty(input.displayName)) theUpdate.displayName = input.displayName;
-  if (isNotEmpty(input.amount)) theUpdate.amount = input.amount;
-  if (isNotEmpty(input.currency)) theUpdate.currency = input.currency;
-  if (isNotEmpty(input.amountType)) theUpdate.amountType = input.amountType;
-  if (isNotEmpty(input.description)) theUpdate.description = input.description;
+  inheritDefinedProperties(theUpdate, input, [
+    "displayName",
+    "description",
+    "amount",
+    "currency",
+    "amountType",
+  ]);
 
   if (isEmpty(theUpdate)) {
-    return [200, { apiVersion: "1.0", data: "OK" }];
+    return ok();
   }
-  if (input.amountType === "N/A") {
-    delete input.amount;
-    delete input.currency;
+  if (theUpdate.amountType === "N/A") {
+    delete theUpdate.amount;
+    delete theUpdate.currency;
   }
 
   const userIntent: Intent = "workflowitem.update";
@@ -79,6 +82,10 @@ export async function updateWorkflowitem(
     skipNotificationsFor,
   );
 
+  return ok();
+}
+
+function ok(): HttpResponse {
   return [200, { apiVersion: "1.0", data: "OK" }];
 }
 
@@ -105,6 +112,5 @@ async function sendEventToDatabase(
     workflowitemId,
     event,
   );
-  console.log("PUBLISHED EVENT", JSON.stringify(publishedEvent));
   return publishedEvent;
 }
