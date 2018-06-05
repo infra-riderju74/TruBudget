@@ -9,7 +9,7 @@ import { notifyAssignee } from "../../notification/create";
 import * as Notification from "../../notification/model/Notification";
 import * as Subproject from "../../subproject/model/Subproject";
 import { sortWorkflowitems } from "../../subproject/sortWorkflowitems";
-import * as Workflowitem from "../model/workflowitem";
+import * as Workflowitem from "../model/Workflowitem";
 
 export async function closeWorkflowitem(
   multichain: MultichainClient,
@@ -76,11 +76,9 @@ export async function closeWorkflowitem(
   // If the parent subproject is (1) not assigned to the token user and (2) not assigned
   // to the same guy the workflowitem is assigned to, that person is notified about the
   // change too.
-  console.log(`the workflowitem assignee: ${workflowitemAssignee}`);
   const skipNotificationsFor = [req.token.userId].concat(
     workflowitemAssignee ? [workflowitemAssignee] : [],
   );
-  console.log(` => skip notifications for ${skipNotificationsFor}`);
   await notifyAssignee(
     multichain,
     resourceDescriptions,
