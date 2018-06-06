@@ -31,7 +31,7 @@ describe("Project Permissions", function() {
       .should("be.visible")
       .then($list => {
         const checkedItems = $list.find("input:checked");
-        expect(checkedItems).to.have.lengthOf(this.data.permissions["project.intent.grantPermission"].length);
+        expect(checkedItems).to.have.lengthOf(this.data.permissions["project.intent.listPermissions"].length);
       })
       .then($list => {
         const firstUnchecked = $list.find("input:not(:checked)").first();
