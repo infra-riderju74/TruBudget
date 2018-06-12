@@ -9,22 +9,9 @@ import DocumentUpload from "../Documents/DocumentUpload";
 import Identifier from "../Common/Identifier";
 
 const handleSubmit = props => {
-  const {
-    createWorkflowItem,
-    editWorkflowItem,
-    onWorkflowDialogCancel,
-    editMode,
-    workflowToAdd,
-    workflowDocuments
-  } = props;
+  const { createWorkflowItem, onWorkflowDialogCancel, editMode, workflowToAdd, workflowDocuments } = props;
   const subproject = props.match.params.subproject;
-  if (editMode) {
-    const currentWorkflowItem = props.workflowItems.find(item => item.id === props.workflowToAdd.txId);
-    const { key, data } = currentWorkflowItem;
-    editWorkflowItem(subproject, key, workflowToAdd, workflowDocuments, data);
-  } else {
-    createWorkflowItem(workflowToAdd, workflowDocuments);
-  }
+  createWorkflowItem(workflowToAdd, workflowDocuments);
   onWorkflowDialogCancel();
 };
 
@@ -35,11 +22,11 @@ const Content = props => {
         <Identifier
           nameLabel={strings.workflow.workflow_title}
           nameHintText={strings.workflow.workflow_title_description}
-          name={props.workflowToAdd.name}
+          name={props.workflowToAdd.displayName}
           nameOnChange={props.storeWorkflowName}
           commentLabel={strings.workflow.workflow_comment}
           commentHintText={strings.common.comment_description}
-          comment={props.workflowToAdd.comment}
+          comment={props.workflowToAdd.description}
           commentOnChange={props.storeWorkflowComment}
         />
       </div>
@@ -72,12 +59,11 @@ const WorkflowCreation = props => {
       content: <DocumentUpload addDocument={props.addDocument} workflowDocuments={props.workflowDocuments} />
     }
   ];
-
   return (
     <CreationDialog
       editable={props.editMode}
       title={props.editMode ? strings.workflow.edit_item : strings.workflow.workflow}
-      creationDialogShown={props.workflowDialogVisible}
+      dialogShown={props.creationDialogShown}
       onDialogCancel={props.onWorkflowDialogCancel}
       handleSubmit={handleSubmit}
       steps={steps}
