@@ -1,7 +1,7 @@
 let projects = undefined;
 let subprojects = undefined;
 
-describe("Subproject/Workflow Permissions", function() {
+describe("Subproject Permissions", function() {
   before(() => {
     cy.login();
     cy
@@ -37,6 +37,7 @@ describe("Subproject/Workflow Permissions", function() {
       .should("be.visible")
       .then($list => {
         const checkedItems = $list.find("input:checked");
+
         expect(checkedItems).to.have.lengthOf(
           this.data.subprojects[0].permissions["subproject.intent.grantPermission"]
             ? this.data.subprojects[0].permissions["subproject.intent.grantPermission"].lenght + 1

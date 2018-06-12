@@ -8,58 +8,32 @@ import CreationDialog from "../Common/CreationDialog";
 import strings from "../../localizeStrings";
 import ProjectCreationContent from "./ProjectCreationContent";
 
-const extractRole = roles => _map(roles, role => role.role);
-
 const handleSubmit = props => {
-  const {
-    createProject,
-    onDialogCancel,
-    showSnackBar,
-    storeSnackBarMessage,
-    displayName,
-    amount,
-    description,
-    currency,
-    thumbnail,
-    projectApprover,
-    projectAssignee,
-    projectBank,
-    location
-  } = props;
-  const approvers = extractRole(projectApprover);
-  const assignees = extractRole(projectAssignee);
-  const banks = extractRole(projectBank);
-  createProject(
-    displayName,
-    amount,
-    description,
-    currency,
-    location.pathname.split("/")[2],
-    approvers,
-    assignees,
-    banks,
-    thumbnail
-  );
+  const { createProject, onDialogCancel, projectToAdd, showSnackBar, storeSnackBarMessage, location } = props;
+  const { displayName, amount, description, currency, thumbnail } = projectToAdd;
+  createProject(displayName, amount, description, currency, location.pathname.split("/")[2], thumbnail);
   onDialogCancel();
   storeSnackBarMessage(strings.common.added + " " + displayName);
   showSnackBar();
 };
 
 const ProjectCreation = props => {
+  const { displayName, description, amount } = props.projectToAdd;
+  console.log(typeof amount);
   const steps = [
     {
       title: strings.project.project_details,
       content: <ProjectCreationContent {...props} />,
-      nextDisabled: _isEmpty(props.displayName) || _isEmpty(props.description) || !_isNumber(props.amount)
+      nextDisabled: _isEmpty(displayName) || _isEmpty(description) || !_isNumber(amount)
     }
   ];
   return (
     <CreationDialog
       title={strings.project.add_new_project}
-      onDialogCancel={props.onProjectDialogCancel}
+      onDialogCancel={props.hideCreationDialog}
       steps={steps}
       numberOfSteps={steps.length}
-      creationDialogShown={props.dialogShown}
+      dialogShown={props.creationDialogShown}
       handleSubmit={handleSubmit}
       {...props}
     />
