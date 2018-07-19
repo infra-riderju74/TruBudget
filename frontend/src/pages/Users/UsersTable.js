@@ -41,8 +41,8 @@ const UsersTable = ({ users, classes }) => {
         <TableHead>
           <TableRow>
             <TableCell>{strings.usersDashboard.organization}</TableCell>
-            <TableCell>{strings.usersDashboard.id}</TableCell>
-            <TableCell>{strings.usersDashboard.name}</TableCell>
+            <TableCell>{strings.common.id}</TableCell>
+            <TableCell>{strings.common.name}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody id="usertablebody">

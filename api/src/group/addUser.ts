@@ -22,10 +22,9 @@ export async function addUserToGroup(
   if (!groupExists) {
     throw { kind: "NotFound", targetUserId: groupId };
   }
-  const entry = {};
   const event = {
     intent: userIntent,
-    createdBy: "mstein",
+    createdBy: req.token.userId,
     creationTimestamp: new Date(),
     dataVersion: 1,
     data: {
@@ -40,7 +39,7 @@ export async function addUserToGroup(
     {
       apiVersion: "1.0",
       data: {
-        created: true,
+        added: true,
       },
     },
   ];
