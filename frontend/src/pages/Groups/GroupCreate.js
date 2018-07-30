@@ -127,7 +127,7 @@ const GroupCreate = ({
           handleDelete={editMode ? removeUser : removeInitialUserFromGroup}
         />
       </div>
-    </div>
+    </div >
     // {!editMode ? (
     //   <CardActions style={styles.cardActions}>
     //     <Button
