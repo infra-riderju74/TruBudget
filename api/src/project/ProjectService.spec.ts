@@ -135,7 +135,7 @@ describe("Creating a project,", () => {
 
     permissions["global.createProject"] = ["otherUser"];
 
-    await assertIsRejectedWith(create(alice, createData, deps), Error);
+    await assertIsRejectedWith(create(alice, createData, deps));
 
     assert.equal(createdProjects.size, 1);
   });
@@ -184,7 +184,7 @@ describe("Creating a project,", () => {
       getProject: projectReader,
       createProject: creator,
     };
-    await assertIsRejectedWith(create(alice, createData, deps), Error);
+    await assertIsRejectedWith(create(alice, createData, deps));
   });
 
   it("auto-generates the project's id if not described.", async () => {
@@ -281,7 +281,7 @@ describe("Assigning a project,", () => {
 
     await assertIsResolved(assign(alice, "friendsProject", "bob", deps));
 
-    await assertIsRejectedWith(assign(alice, "nonAssignableProject", "bob", deps), Error);
+    await assertIsRejectedWith(assign(alice, "nonAssignableProject", "bob", deps));
 
     assert.equal(calls.get("aliceProject"), 1);
     assert.equal(calls.get("friendsProject"), 1);
@@ -329,7 +329,7 @@ describe("Assigning a project,", () => {
     };
 
     await assertIsResolved(assign(alice, "aliceProject", "bob", deps));
-    await assertIsRejectedWith(assign(alice, "nonAssignableProject", "bob", deps), Error);
+    await assertIsRejectedWith(assign(alice, "nonAssignableProject", "bob", deps));
 
     assert.equal(calls.get("aliceProject"), 1);
     assert.isUndefined(calls.get("nonAssignableProject"));
@@ -384,7 +384,7 @@ describe("Updating a project", () => {
 
     await assertIsResolved(Project.update(alice, "friendsProject", update, deps));
 
-    await assertIsRejectedWith(Project.update(alice, "nonAssignableProject", update, deps), Error);
+    await assertIsRejectedWith(Project.update(alice, "nonAssignableProject", update, deps));
 
     assert.equal(calls.get("aliceProject"), 1);
     assert.equal(calls.get("friendsProject"), 1);
