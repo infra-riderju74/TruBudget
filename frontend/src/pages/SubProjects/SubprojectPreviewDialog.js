@@ -17,6 +17,9 @@ const styles = {
     fontSize: "14px",
     paddingRight: "12px"
   },
+  notUpdated: {
+    color: "lightgrey"
+  },
   rowHeight: {
     height: "56px"
   }
@@ -28,10 +31,26 @@ const getTableEntries = (classes, subProjects, changes) => {
     const amountString = toAmountString(amount, currency);
     return (
       <TableRow key={index} className={classes.rowHeight}>
-        <TableCell className={classes.cellFormat}>{displayName}</TableCell>
-        <TableCell className={classes.cellFormat}>{description}</TableCell>
-        <TableCell className={classes.cellFormat}>{currency}</TableCell>
-        <TableCell className={classes.cellFormat}>{amountString}</TableCell>
+        {changes.displayName ? (
+          <TableCell className={classes.cellFormat}>{changes.displayName}</TableCell>
+        ) : (
+          <TableCell style={{ ...styles.cellFormat, ...styles.notUpdated }}>{displayName}</TableCell>
+        )}
+        {changes.description ? (
+          <TableCell className={classes.cellFormat}>{changes.description}</TableCell>
+        ) : (
+          <TableCell style={{ ...styles.cellFormat, ...styles.notUpdated }}>{description}</TableCell>
+        )}
+        {changes.currency ? (
+          <TableCell className={classes.cellFormat}>{changes.currency}</TableCell>
+        ) : (
+          <TableCell style={{ ...styles.cellFormat, ...styles.notUpdated }}>{currency}</TableCell>
+        )}
+        {changes.amountString ? (
+          <TableCell className={classes.cellFormat}>{changes.amountString}</TableCell>
+        ) : (
+          <TableCell style={{ ...styles.cellFormat, ...styles.notUpdated }}>{amountString}</TableCell>
+        )}
       </TableRow>
     );
   });
@@ -46,12 +65,12 @@ const SubprojectPreviewDialog = props => {
         <TableHead>
           <TableRow>
             <TableCell className={classes.cellFormat}>{strings.subproject.subproject_title}</TableCell>
-            <TableCell className={classes.cellFormat}>{strings.common.comment_description}</TableCell>
+            <TableCell className={classes.cellFormat}>{strings.common.comment}</TableCell>
             <TableCell className={classes.cellFormat}>{strings.project.project_currency}</TableCell>
             <TableCell className={classes.cellFormat}>{strings.common.budget} </TableCell>
           </TableRow>
         </TableHead>
-        {getTableEntries(classes, subProjects, {})}
+        {getTableEntries(classes, subProjects, { currency: "EUR" })}
       </Table>
     </Card>
   );
