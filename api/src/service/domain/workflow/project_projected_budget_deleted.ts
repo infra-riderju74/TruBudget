@@ -3,7 +3,7 @@ import { VError } from "verror";
 
 import * as Result from "../../../result";
 import { Identity } from "../organization/identity";
-import { CurrencyCode, currencyCodeSchema, MoneyAmount, moneyAmountSchema } from "./money";
+import { CurrencyCode, currencyCodeSchema } from "./money";
 import * as Project from "./project";
 
 type eventTypeType = "project_projected_budget_deleted";

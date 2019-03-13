@@ -65,7 +65,7 @@ export async function deleteProjectedBudget(
   const projectAfterUpdate = projectsAfterUpdate.find(x => x.id === projectId);
   if (projectAfterUpdate === undefined) {
     logger.fatal(
-      { ctx, issuer, projectId, projects, budgetIncreased: budgetDeleted },
+      { ctx, issuer, projectId, projects, budgetDeleted },
       `panic: failed to source project ${projectId} after deleting a projected budget`,
     );
     process.exit(1);

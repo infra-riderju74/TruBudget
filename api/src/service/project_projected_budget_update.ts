@@ -1,11 +1,11 @@
 import { Ctx } from "../lib/ctx";
-import * as Cache2 from "./cache2";
 import { ConnToken } from "./conn";
 import { ServiceUser } from "./domain/organization/service_user";
 import { CurrencyCode, MoneyAmount } from "./domain/workflow/money";
 import * as Project from "./domain/workflow/project";
 import * as ProjectProjectedBudgetUpdate from "./domain/workflow/project_projected_budget_update";
 import { ProjectedBudget } from "./domain/workflow/projected_budget";
+import { loadProjectEvents } from "./load";
 import { store } from "./store";
 
 export async function updateProjectedBudget(
@@ -29,10 +29,7 @@ export async function updateProjectedBudget(
     value,
     currencyCode,
     {
-      getProjectEvents: async () => {
-        await Cache2.refresh(conn, projectId);
-        return conn.cache2.eventsByStream.get(projectId) || [];
-      },
+      getProjectEvents: async () => loadProjectEvents(conn, projectId),
     },
   );
   if (errors.length > 0) return Promise.reject(errors);

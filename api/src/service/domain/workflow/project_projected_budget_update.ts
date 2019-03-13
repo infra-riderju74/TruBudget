@@ -67,7 +67,7 @@ export async function updateProjectedBudget(
   const projectAfterUpdate = projectsAfterUpdate.find(x => x.id === projectId);
   if (projectAfterUpdate === undefined) {
     logger.fatal(
-      { ctx, issuer, projectId, projects, budgetIncreased: budgetUpdated },
+      { ctx, issuer, projectId, projects, budgetUpdated },
       `panic: failed to source project ${projectId} after updating a projected budget`,
     );
     process.exit(1);
