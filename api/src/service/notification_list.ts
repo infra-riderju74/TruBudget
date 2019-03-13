@@ -32,7 +32,7 @@ function byUser(userId: UserRecord.Id): (event: BusinessEvent) => boolean {
     switch (event.type) {
       case "notification_created":
         return event.recipient === userId;
-      case "notification_read":
+      case "notification_marked_read":
         return event.recipient === userId;
       default:
         throw Error(`not implemented: notification event of type ${event.type}`);
