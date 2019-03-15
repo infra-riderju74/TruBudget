@@ -1,9 +1,9 @@
 import { assert } from "chai";
 
 import { Ctx } from "../../../lib/ctx";
+import { InvalidCommand } from "../errors/invalid_command";
 import { ServiceUser } from "../organization/service_user";
 import * as ProjectCreate from "./project_create";
-import { InvalidCommand } from "../errors/invalid_command";
 
 const ctx: Ctx = { requestId: "", source: "test" };
 const user: ServiceUser = { id: "test", groups: [] };
