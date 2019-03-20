@@ -27,7 +27,7 @@ export async function grantSubprojectPermission(
   const subproject = await repository.getSubproject(subprojectId);
 
   if (Result.isErr(subproject)) {
-    return new NotFound(ctx, "project", subprojectId);
+    return new NotFound(ctx, "subproject", subprojectId);
   }
 
   // Create the new event:
