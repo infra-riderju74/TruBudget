@@ -1,19 +1,16 @@
-import React from "react";
-import { connect } from "react-redux";
-import { Doughnut, HorizontalBar } from "react-chartjs-2";
+import { TextField } from "@material-ui/core";
 import Table from "@material-ui/core/Table";
 import TableBody from "@material-ui/core/TableBody";
 import TableCell from "@material-ui/core/TableCell";
 import TableHead from "@material-ui/core/TableHead";
 import TableRow from "@material-ui/core/TableRow";
-import Paper from "@material-ui/core/Paper";
-import Typography from "@material-ui/core/Typography";
-import Divider from "@material-ui/core/Divider";
+import React from "react";
+import { HorizontalBar } from "react-chartjs-2";
+import { connect } from "react-redux";
 
-import { getSubProjectKPIs, resetKPIs, storeExchangeRate } from "./actions";
-import { createDoughnutData, toJS, toAmountString } from "../../helper";
-import { TextField } from "@material-ui/core";
+import { toAmountString, toJS } from "../../helper";
 import strings from "../../localizeStrings";
+import { getSubProjectKPIs, resetKPIs, storeExchangeRate } from "./actions";
 
 /**
  * SubprojectAnalytics should provide a dashboard which visualizes aggregate informations about the selected Subproject
@@ -32,9 +29,9 @@ const styles = {
     height: "-webkit-fill-available"
   },
   charts: {
-    marginLeft: "10%",
-    marginRight: "10%",
-    marginBottom: "10%"
+    marginLeft: "20%",
+    marginRight: "20%",
+    marginBottom: "20%"
   },
   table: {
     width: "80%",
@@ -43,41 +40,6 @@ const styles = {
   statistics: {
     padding: "12px"
   }
-};
-
-const getChartsPerProjectedBudget = props => {
-  const { projectedBudgets = [], assignedBudget = 0, disbursedBudget = 0, subProjectCurrency = "EUR" } = props;
-  return projectedBudgets.map(budget => {
-    const disbursementRate = disbursedBudget ? disbursedBudget / budget.value * 100 : 0;
-    const assignmentRate = assignedBudget ? assignedBudget / budget.value * 100 : 0;
-    return (
-      <div style={styles.charts} key={"chart_" + budget.organization + "_" + budget.currencyCode}>
-        <div>
-          <Doughnut
-            data={createDoughnutData(["Assigned", "Disbursed"], [assignmentRate, disbursementRate])}
-            options={{
-              tooltips: {
-                callbacks: {
-                  label: (item, data) => {
-                    return `${data.datasets[item.datasetIndex].data[item.index].toFixed(1)}%`;
-                  }
-                }
-              }
-            }}
-          />
-        </div>
-        <Paper>
-          <div style={styles.statistics}>
-            <Typography variant="overline">Currency: {budget.currencyCode}</Typography>
-            <Divider />
-            <Typography variant="overline">Assigned: {toAmountString(assignedBudget, subProjectCurrency)}</Typography>
-            <Divider />
-            <Typography variant="overline">Disbursed: {toAmountString(disbursedBudget, subProjectCurrency)}</Typography>
-          </div>
-        </Paper>
-      </div>
-    );
-  });
 };
 
 const seperateOverflow = (amount, maxAmount) => {
