@@ -16,6 +16,7 @@ function mkSwaggerSchema(server: FastifyInstance) {
   return {
     beforeHandler: [(server as any).authenticate],
     schema: {
+      deprecated: true,
       description:
         "View the history of a given project (filtered by what the user is allowed to see).",
       tags: ["project"],
