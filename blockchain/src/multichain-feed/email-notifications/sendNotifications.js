@@ -1,18 +1,24 @@
+const logger = require("./logger");
 const axios = require("axios");
 const fs = require("fs");
 
 const getRecipientFromFile = async (path, file) => {
-  var obj = await require(path + "/" + file);
   try {
+    var obj = await require(process.cwd() + "/" + path + "/" + file);
     return obj.vout[0].items[0].data.json.recipient;
-  } catch (error) {}
-  throw new Error(`Cannot parse json file '${file}': \n` + error);
+  } catch (error) {
+    throw new Error(`Cannot parse json file '${path}+ "/" +${file}'\n` + error);
+  }
 };
 
-const sendData = async (path, emailServiceSocketAddress, ssl = false) => {
+const sendNotifications = async (
+  path,
+  emailServiceSocketAddress,
+  ssl = false,
+) => {
   fs.readdir(path, async (err, files) => {
     if (err) {
-      return console.log("Unable to scan directory: " + err);
+      return logger.error("Unable to scan directory: " + err);
     }
 
     for (let i = 0; i < files.length; i++) {
@@ -22,13 +28,16 @@ const sendData = async (path, emailServiceSocketAddress, ssl = false) => {
 
       try {
         recipient = await getRecipientFromFile(path, file);
-        console.log(recipient);
+        logger.debug(`Recipient of file ${path}/${file}: ${recipient}`);
       } catch (error) {
-        console.log(`Cannot parse recipient from file '${file}'`);
+        logger.error(error);
         continue;
       }
 
       try {
+        logger.debug(
+          `Sending post request to ${proto}://${emailServiceSocketAddress}/notification.send with recipient ${recipient}`,
+        );
         await axios.post(
           `${proto}://${emailServiceSocketAddress}/notification.send`,
           {
@@ -43,13 +52,21 @@ const sendData = async (path, emailServiceSocketAddress, ssl = false) => {
       } catch (error) {
         // If no email is found in the database delete the notification file
         if (
+          error.response &&
           error.response.status === 404 &&
           error.response.data.notification.email === "Not Found"
         ) {
           try {
+            logger.debug("Delete file " + path + "/" + file);
             await fs.unlinkSync(path + "/" + file);
           } catch (err) {
-            console.log(err);
+            logger.error(err);
+          }
+        } else {
+          if (error.errno === "ECONNREFUSED") {
+            logger.error(`Cannot connect to ${emailServiceSocketAddress} `);
+          } else {
+            logger.error(error);
           }
         }
       }
@@ -61,7 +78,7 @@ const sendData = async (path, emailServiceSocketAddress, ssl = false) => {
 const deleteFilesOlderThan = async (time, path) => {
   fs.readdir(path, async (err, files) => {
     if (err) {
-      return console.log("Unable to scan directory: " + err);
+      return logger.error("Unable to scan directory: " + err);
     }
 
     for (let i = 0; i < files.length; i++) {
@@ -74,7 +91,7 @@ const deleteFilesOlderThan = async (time, path) => {
           try {
             await fs.unlinkSync(filePath);
           } catch (err) {
-            console.log(err);
+            logger.error(err);
           }
         }
       });
@@ -82,9 +99,18 @@ const deleteFilesOlderThan = async (time, path) => {
   });
 };
 
+function sleep(s) {
+  return new Promise(resolve => {
+    setTimeout(resolve, s * 1000);
+  });
+}
+
 const arguments = process.argv.slice(2);
+logger.debug(
+  `${process.argv[0]} is executed with following arguments: ${arguments}`,
+);
 if (arguments.length !== 4) {
-  console.log("Wrong amount of arguments");
+  logger.error("Wrong amount of arguments");
   return;
 }
 const [
@@ -94,14 +120,15 @@ const [
   loopIntervalSeconds,
 ] = arguments;
 
-while (true) {
-  (async () => {
+(async () => {
+  while (true) {
     try {
-      await sendData(path, emailServiceSocketAddress);
+      // Check/Send/Delete notification transaction files in notification directory
+      await sendNotifications(path, emailServiceSocketAddress);
       await deleteFilesOlderThan(maxPersistenceHours, path);
       await sleep(loopIntervalSeconds);
     } catch (error) {
-      console.log(error);
+      logger.error(error);
     }
-  })();
-}
+  }
+})();
