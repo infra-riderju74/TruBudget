@@ -93,7 +93,7 @@ export function addHttpHandler(server: FastifyInstance, urlPrefix: string, servi
         const userPermissionsResult = await service.getUserPermissions(ctx, user, userId);
 
         if (Result.isErr(userPermissionsResult)) {
-          throw new VError(userPermissionsResult, "user.intent.revokePermission failed");
+          throw new VError(userPermissionsResult, "user.intent.listPermission failed");
         }
         const userPermissions = userPermissionsResult;
         const code = 200;
