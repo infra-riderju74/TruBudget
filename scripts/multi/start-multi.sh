@@ -5,7 +5,7 @@ export ROOT_SECRET='asdf'
 export ORGANIZATION_VAULT_SECRET="asdf"
 export RPC_PASSWORD=s750SiJnj50yIrmwxPnEdSzpfGlTAHzhaUwgqKeb0G1j
 export RPC_PORT=8000
-export API_PORT=8080 
+export API_PORT=8080
 export MASTER_API_PORT=8080
 
 echo "Building and Starting TruBudget"
