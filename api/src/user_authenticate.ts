@@ -12,7 +12,7 @@ import { ServiceUser } from "./service/domain/organization/service_user";
 import Joi = require("joi");
 import { JwtConfig } from "./config";
 
-const MAX_GROUPS_LENGTH = 3000;
+export const MAX_GROUPS_LENGTH = 3000;
 
 /**
  * Represents the request body of the endpoint
@@ -228,6 +228,13 @@ export function addHttpHandler(
         jwt.secretOrPrivateKey,
         jwt.algorithm as "HS256" | "RS256",
       );
+      const refreshToken = createRefreshJWTToken(
+        token.userId,
+        jwt.secretOrPrivateKey,
+        jwt.algorithm as "HS256" | "RS256",
+      );
+      // store refresh token
+      
 
       const groupsResult = await service.getGroupsForUser(
         ctx,
@@ -255,6 +262,12 @@ export function addHttpHandler(
       reply
         .setCookie("token", signedJwt, {
           path: "/",
+          secure: process.env.NODE_ENV !== "development",
+          httpOnly: true,
+          sameSite: "strict",
+        })
+        .setCookie("refreshToken", refreshToken, {
+          path: "/user.refreshtoken",
           secure: process.env.NODE_ENV !== "development",
           httpOnly: true,
           sameSite: "strict",
@@ -296,5 +309,26 @@ function createJWT(
     },
     secretOrPrivateKey,
     { expiresIn: "8h", algorithm },
+  );
+}
+
+/**
+ * Creates a refresh JWT Token
+ *
+ * @param userId the current user ID
+ * @returns a string containing the encoded JWT token
+ */
+function createRefreshJWTToken(
+  userId: string,
+  key: string,
+  algorithm: JwtConfig["algorithm"] = "HS256",
+): string {
+  const secretOrPrivateKey = algorithm === "RS256" ? Buffer.from(key, "base64") : key;
+  return jsonwebtoken.sign(
+    {
+      userId,
+    },
+    secretOrPrivateKey,
+    { expiresIn: "8d", algorithm },
   );
 }
