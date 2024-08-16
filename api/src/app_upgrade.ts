@@ -68,7 +68,7 @@ function mkSwaggerSchema(server: AugmentedFastifyInstance): Object {
           apiVersion: { type: "string", example: "1.0" },
           data: {
             type: "object",
-            required: ["user"],
+            required: ["version"],
             properties: {
               version: { type: "string", example: "2.15.0" },
             },
@@ -113,11 +113,7 @@ interface Service {
  * @param urlPrefix the prefix of the http url
  * @param service the service {@link Service} object used to offer an interface to the domain logic
  */
-export function addHttpHandler(
-  server: AugmentedFastifyInstance,
-  urlPrefix: string,
-  service: Service,
-): void {
+export function addHttpHandler(server: AugmentedFastifyInstance, urlPrefix: string): void {
   server.register(async function () {
     server.post(`${urlPrefix}/app.upgrade`, mkSwaggerSchema(server), (request, reply) => {
       const ctx: Ctx = { requestId: request.id, source: "http" };
@@ -152,7 +148,7 @@ export function addHttpHandler(
       switch (bodyResult.apiVersion) {
         case "1.0": {
           const data = bodyResult.data;
-          fs.writeFileSync("./trubudget-config/upgrade_version.txt", data.version);
+          fs.writeFileSync(__dirname + "/trubudget-config/upgrade_version.txt", data.version);
 
           const code = 200;
           const body = {
